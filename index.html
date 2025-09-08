@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+  
+  <script src="https://unpkg.com/@lottiefiles/dotlottie-wc@0.6.2/dist/dotlottie-wc.js" type="module"></script>
+
+  <title>Countries</title>
+  <style>
+    
+    dotlottie-wc.background {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: -1; 
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+    }
+  </style>
+</head>
+
+<body>
+ 
+  <dotlottie-wc
+    class="background"
+    src="https://lottie.host/4dc37980-d374-4ef8-93af-ac3a85eaef19/H0qQSAe4Jd.lottie"
+    autoplay
+    loop
+    speed="1">
+  </dotlottie-wc>
+
+  
+  <div class="p-4 text-center relative z-10">
+    <input id="cName" type="text" placeholder="Enter..."
+      class="border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring focus:ring-blue-300">
+    <button type="button" onclick="searchCountry()"
+      class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 transition">
+      Search
+    </button>
+  </div>
+
+  
+  <div id="result" class="relative z-10"></div>
+
+  <script>
+    async function searchCountry() {
+      let countryName = document.getElementById('cName').value;
+      try {
+        let response = await fetch(`https://restcountries.com/v3.1/name/${countryName}?fullText=true`)
+        let data = await response.json()
+        displayData(data)
+      }
+      catch (error) {
+        console.log("Error " + error)
+      }
+    }
+
+    function displayData(res) {
+      let country = res[0];
+      document.getElementById('result').innerHTML = `
+        <div class="max-w-sm mx-auto bg-white rounded-xl shadow-md overflow-hidden mt-4">
+          <img class="w-full h-40 object-cover" src="${country.flags.png}" alt="Flag of ${country.name.common}">
+          <div class="p-4">
+            <h2 class="text-xl font-bold mb-2">${country.name.common}</h2>
+            <p><strong>Official Name:</strong> ${country.name.official}</p>
+            <p><strong>Capital:</strong> ${country.capital ? country.capital[0] : 'N/A'}</p>
+            <p><strong>Region:</strong> ${country.region}</p>
+            <p><strong>Subregion:</strong> ${country.subregion}</p>
+            <p><strong>Population:</strong> ${country.population.toLocaleString()}</p>
+            <p><strong>Area:</strong> ${country.area.toLocaleString()} km²</p>
+            <p><strong>Timezones:</strong> ${country.timezones.join(', ')}</p>
+            <p><strong>Currency:</strong> ${country.currencies ? Object.values(country.currencies)[0].name + ' (' + Object.values(country.currencies)[0].symbol + ')' : 'N/A'}</p>
+            <p><strong>Languages:</strong> ${country.languages ? Object.values(country.languages).join(', ') : 'N/A'}</p>
+          </div>
+        </div>
+      `;
+    }
+  </script>
+</body>
+
+</html>
